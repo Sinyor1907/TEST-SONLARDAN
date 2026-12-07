@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYDESART | Game Development Studio</title>
+<style>
+  :root {
+    --bg: #05050a;
+    --bg-card: #0b0e1a;
+    --bg-card-hover: #101528;
+    --cyan: #00e5ff;
+    --cyan-glow: rgba(0, 229, 255, 0.35);
+    --pink: #ff2a85;
+    --green: #00ffaa;
+    --text: #e6f1ff;
+    --muted: #8892b0;
+    --border: rgba(255, 255, 255, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Animated Starfield Background */
+  #starCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Navigation */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(5, 5, 10, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-shadow: 0 0 15px var(--cyan-glow);
+    text-decoration: none;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 22px;
+  }
+
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+
+  nav a:hover {
+    color: var(--cyan);
+  }
+
+  .lang-switch {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .lang-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lang-btn.active {
+    background: var(--cyan);
+    color: var(--bg);
+  }
+
+  /* Sections */
+  section {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 76px 24px;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 74vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding-top: 56px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.1);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 6vw, 68px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #ffffff 30%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 18px;
+    margin-bottom: 36px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border: 2px solid transparent;
+  }
+
+  .btn-primary {
+    background: var(--cyan);
+    color: var(--bg);
+    box-shadow: 0 0 20px var(--cyan-glow);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.65);
+  }
+
+  .btn-outline {
+    background: transparent;
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .btn-outline:hover {
+    background: rgba(0, 229, 255, 0.12);
+    transform: translateY(-2px);
+  }
+
+  /* Section Titles */
+  .section-header {
+    margin-bottom: 40px;
+  }
+
+  .section-tag {
+    color: var(--cyan);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .section-header h2 {
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  /* Featured Game Card */
+  .game-showcase {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 36px;
+    align-items: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  .game-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    background: rgba(0, 255, 170, 0.1);
+    border: 1px solid rgba(0, 255, 170, 0.3);
+    padding: 5px 12px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .game-info h3 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 14px;
+  }
+
+  .game-info p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+
+  .tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .lang-support-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+
+  .lang-support-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--cyan);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .lang-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .lang-chip {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    color: var(--text);
+  }
+
+  /* Visual Banner Preview inside Showcase */
+  .game-banner {
+    position: relative;
+    height: 300px;
+    border-radius: 12px;
+    background: radial-gradient(circle at center, #141c38 0%, #060812 100%);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .banner-title {
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-shadow: 0 0 20px var(--cyan);
+    z-index: 2;
+  }
+
+  .banner-sub {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-transform: uppercase;
+    z-index: 2;
+  }
+
+  .orbit-ring {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 1px dashed rgba(0, 229, 255, 0.25);
+    border-radius: 50%;
+    animation: spin 18s linear infinite;
+  }
+
+  .orbit-comet {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--pink);
+    box-shadow: 0 0 12px var(--pink);
+  }
+
+  @keyframes spin {
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Supporters & Team Grid */
+  .two-col-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+  }
+
+  .card h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: var(--cyan);
+  }
+
+  .card p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  .person-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .person-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .person-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .person-tag {
+    font-size: 12px;
+    color: var(--cyan);
+    margin-top: 2px;
+    display: block;
+  }
+
+  .founder-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 10px;
+    margin-top: 12px;
+  }
+
+  .avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--cyan), #0077ff);
+    color: var(--bg);
+    font-weight: 900;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .founder-details h4 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .founder-details span {
+    font-size: 13px;
+    color: var(--cyan);
+  }
+
+  /* Contact / Offers Card */
+  .contact-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 16px;
+    padding: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .contact-card h3 {
+    font-size: 24px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .contact-card p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 560px;
+  }
+
+  .mail-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .mail-link {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--cyan);
+    text-decoration: none;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    padding: 12px 20px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .mail-link:hover {
+    background: rgba(0, 229, 255, 0.16);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer strong {
+    color: var(--cyan);
+  }
+
+  @media (max-width: 860px) {
+    .game-showcase, .two-col-grid {
+      grid-template-columns: 1fr;
+    }
+    nav ul {
+      display: none;
+    }
+    .lang-btn {
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+
+<header>
+  <div class="nav-container">
+    <a href="#" class="logo">CYDESART</a>
+    <div class="nav-right">
+      <nav>
+        <ul>
+          <li><a href="#games" data-i18n="nav_games">Games</a></li>
+          <li><a href="#supporters" data-i18n="nav_supporters">Supporters</a></li>
+          <li><a href="#about" data-i18n="nav_about">Studio</a></li>
+          <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch" aria-label="Language Selector">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btn-az" onclick="setLang('az')">AZ</button>
+        <button class="lang-btn" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-de" onclick="setLang('de')">DE</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <span class="badge" data-i18n="hero_badge">Independent Game Studio • Azerbaijan</span>
+    <h1 data-i18n="hero_title">CRAFTING ARCADE WORLDS</h1>
+    <p data-i18n="hero_desc">We build fast-paced, atmospheric mobile and web arcade experiences with clean mechanics, sharp visuals, and pure replayability.</p>
+    <div class="hero-actions">
+      <a href="#games" class="btn btn-primary" data-i18n="hero_cta1">Explore Games</a>
+      <a href="#contact" class="btn btn-outline" data-i18n="hero_cta2">Business & Offers</a>
+    </div>
+  </section>
+
+  <!-- Featured Game -->
+  <section id="games">
+    <div class="section-header">
+      <span class="section-tag" data-i18n="games_tag">Featured Project</span>
+      <h2 data-i18n="games_heading">LOST COMETS</h2>
+    </div>
+
+    <div class="game-showcase">
+      <div class="game-info">
+        <div class="game-status">
+          <span class="status-dot"></span>
+          <span data-i18n="game_status">Android Testing Phase</span>
+        </div>
+        <h3>LOST COMETS</h3>
+        <p data-i18n="game_desc">Pilot your craft through deep space, weave past relentless meteor showers, and collect energy crystals as speed ramps up in an endless arcade survival challenge.</p>
+
+        <div class="tech-pills">
+          <span class="pill" data-i18n="pill_genre">2D Arcade Survival</span>
+          <span class="pill">Android</span>
+          <span class="pill" data-i18n="pill_space">Space Theme</span>
+          <span class="pill" data-i18n="pill_score">High-Score Chase</span>
+        </div>
+
+        <div class="lang-support-box">
+          <span class="lang-support-title" data-i18n="game_langs_label">Supported Languages in Game</span>
+          <div class="lang-badges">
+            <span class="lang-chip" data-i18n="lang_az">Azerbaijani</span>
+            <span class="lang-chip" data-i18n="lang_tr">Turkish</span>
+            <span class="lang-chip" data-i18n="lang_de">German</span>
+            <span class="lang-chip" data-i18n="lang_en">English</span>
+          </div>
+        </div>
+
+        <a href="#contact" class="btn btn-primary" data-i18n="game_btn">Get in Touch</a>
+      </div>
+
+      <div class="game-banner">
+        <div class="orbit-ring"><div class="orbit-comet"></div></div>
+        <div class="banner-title">LOST COMETS</div>
+        <div class="banner-sub" data-i18n="banner_sub">Survive The Meteor Storm</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Supporters & Studio -->
+  <section id="supporters">
+    <div class="section-header">
+      <span class="section-tag" data-i18n="supporters_tag">Community & Backing</span>
+      <h2 data-i18n="supporters_heading">Game Supporters</h2>
+    </div>
+
+    <div class="two-col-grid">
+      <div class="card">
+        <h3 data-i18n="supporters_card_title">Those Who Supported the Game</h3>
+        <p data-i18n="supporters_card_desc">Special thanks to everyone who supported and stood behind the development of LOST COMETS:</p>
+        <div class="person-list">
+          <div class="person-item">
+            <div class="person-name">Əli Əkbər</div>
+            <span class="person-tag" data-i18n="supporter_tag">Game Supporter</span>
+          </div>
+          <div class="person-item">
+            <div class="person-name">Səfi Xəlilov</div>
+            <span class="person-tag" data-i18n="supporter_tag">Game Supporter</span>
+          </div>
+          <div class="person-item">
+            <div class="person-name">Yusif Harunov</div>
+            <span class="person-tag" data-i18n="supporter_tag">Game Supporter</span>
+          </div>
+          <div class="person-item">
+            <div class="person-name">Sabir İbrahimov</div>
+            <span class="person-tag" data-i18n="supporter_tag">Game Supporter</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="about">
+        <h3 data-i18n="about_card_title">About CYDESART</h3>
+        <p data-i18n="about_p1">Founded in 2026 in Azerbaijan, CYDESART is an independent game studio dedicated to crafting focused, responsive, and memorable arcade titles.</p>
+        <p data-i18n="about_p2">Led directly by Hüseyn Əliyev, the studio builds projects from concept to testing with an emphasis on gameplay feel and clean execution.</p>
+        <div class="founder-box">
+          <div class="avatar">HƏ</div>
+          <div class="founder-details">
+            <h4>Hüseyn Əliyev</h4>
+            <span data-i18n="founder_role">Founder & Lead Developer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Offers -->
+  <section id="contact">
+    <div class="section-header">
+      <span class="section-tag" data-i18n="contact_tag">Inquiries & Partnerships</span>
+      <h2 data-i18n="contact_heading">Contact & Offers</h2>
+    </div>
+
+    <div class="contact-card">
+      <div>
+        <h3 data-i18n="contact_title">Proposals, Partnerships & Feedback</h3>
+        <p data-i18n="contact_desc">For business offers, publishing or collaboration proposals, testing inquiries, and direct messages, reach out to our official studio email.</p>
+      </div>
+      <div class="mail-box">
+        <a href="mailto:cydesartofficial@gmail.com" class="mail-link">cydesartofficial@gmail.com</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 <strong>CYDESART</strong> — <span data-i18n="footer_text">All Rights Reserved.</span></p>
+</footer>
+
+<script>
+  const translations = {
+    en: {
+      nav_games: "Games",
+      nav_supporters: "Supporters",
+      nav_about: "Studio",
+      nav_contact: "Contact",
+      hero_badge: "Independent Game Studio • Azerbaijan",
+      hero_title: "CRAFTING ARCADE WORLDS",
+      hero_desc: "We build fast-paced, atmospheric mobile and web arcade experiences with clean mechanics, sharp visuals, and pure replayability.",
+      hero_cta1: "Explore Games",
+      hero_cta2: "Business & Offers",
+      games_tag: "Featured Project",
+      games_heading: "LOST COMETS",
+      game_status: "Android Testing Phase",
+      game_desc: "Pilot your craft through deep space, weave past relentless meteor showers, and collect energy crystals as speed ramps up in an endless arcade survival challenge.",
+      pill_genre: "2D Arcade Survival",
+      pill_space: "Space Theme",
+      pill_score: "High-Score Chase",
+      game_langs_label: "Supported Languages in Game",
+      lang_az: "Azerbaijani",
+      lang_tr: "Turkish",
+      lang_de: "German",
+      lang_en: "English",
+      game_btn: "Get in Touch",
+      banner_sub: "Survive The Meteor Storm",
+      supporters_tag: "Community & Backing",
+      supporters_heading: "Game Supporters",
+      supporters_card_title: "Those Who Supported the Game",
+      supporters_card_desc: "Special thanks to everyone who supported and stood behind the development of LOST COMETS:",
+      supporter_tag: "Game Supporter",
+      about_card_title: "About CYDESART",
+      about_p1: "Founded in 2026 in Azerbaijan, CYDESART is an independent game studio dedicated to crafting focused, responsive, and memorable arcade titles.",
+      about_p2: "Led directly by Hüseyn Əliyev, the studio builds projects from concept to testing with an emphasis on gameplay feel and clean execution.",
+      founder_role: "Founder & Lead Developer",
+      contact_tag: "Inquiries & Partnerships",
+      contact_heading: "Contact & Offers",
+      contact_title: "Proposals, Partnerships & Feedback",
+      contact_desc: "For business offers, publishing or collaboration proposals, testing inquiries, and direct messages, reach out to our official studio email.",
+      footer_text: "All Rights Reserved."
+    },
+    az: {
+      nav_games: "Oyunlar",
+      nav_supporters: "Dəstəkçilər",
+      nav_about: "Studiya",
+      nav_contact: "Əlaqə",
+      hero_badge: "Müstəqil Oyun Studiyası • Azərbaycan",
+      hero_title: "ARKADA DÜNYALARI YARADIRIQ",
+      hero_desc: "Təmiz mexanika, aydın vizuallar və yüksək təkrar oynanabilirlik ilə sürətli mobil və veb arkada oyunları hazırlayırıq.",
+      hero_cta1: "Oyunlara Bax",
+      hero_cta2: "Təkliflər və Əməkdaşlıq",
+      games_tag: "Əsas Layihə",
+      games_heading: "LOST COMETS",
+      game_status: "Android Test Mərhələsi",
+      game_desc: "Dərin kosmosda gəmini idarə et, ardı-arası kəsilməyən meteor yağışından yayın və sürət artdıqca enerji kristallarını toplayaraq sonsuz arkada sağqalma mübarizəsində qalib gəl.",
+      pill_genre: "2D Arkada Sağqalma",
+      pill_space: "Kosmos Mövzusu",
+      pill_score: "Rekord Yarışı",
+      game_langs_label: "Oyunda Dəstəklənən Dillər",
+      lang_az: "Azərbaycan dili",
+      lang_tr: "Türk dili",
+      lang_de: "Alman dili",
+      lang_en: "İngilis dili",
+      game_btn: "Bizimlə Əlaqə",
+      banner_sub: "Meteor Fırtınasından Sağ Çıx",
+      supporters_tag: "İcma və Dəstək",
+      supporters_heading: "Oyuna Dəstək Olanlar",
+      supporters_card_title: "Oyuna Dəstək Verənlər",
+      supporters_card_desc: "LOST COMETS oyununun hazırlanmasında dəstək olan və yanımızda dayanan hər kəsə təşəkkür edirik:",
+      supporter_tag: "Oyuna Dəstək Olan",
+      about_card_title: "CYDESART Haqqında",
+      about_p1: "2026-cı ildə Azərbaycanda qurulan CYDESART, dəqiq idarəetməli və yaddaqalan arkada oyunları hazırlayan müstəqil oyun studiyasıdır.",
+      about_p2: "Birbaşa Hüseyn Əliyevin rəhbərliyi ilə studiya layihələri ideyadan test mərhələsinə qədər səliqəli və keyfiyyətli şəkildə inkişaf etdirir.",
+      founder_role: "Təsisçi və Baş Proqramçı",
+      contact_tag: "Müraciətlər və Təkliflər",
+      contact_heading: "Əlaqə və Təkliflər",
+      contact_title: "Təkliflər, Əməkdaşlıq və Rəylər",
+      contact_desc: "Biznes təklifləri, əməkdaşlıq, test müraciətləri və digər suallar üçün rəsmi e-poçt ünvanımıza yaza bilərsiniz.",
+      footer_text: "Bütün Hüquqlar Qorunur."
+    },
+    tr: {
+      nav_games: "Oyunlar",
+      nav_supporters: "Destekçiler",
+      nav_about: "Stüdyo",
+      nav_contact: "İletişim",
+      hero_badge: "Bağımsız Oyun Stüdyosu • Azerbaycan",
+      hero_title: "ATELYE DÜNYALARI KURUYORUZ",
+      hero_desc: "Temiz mekanikler, net görseller ve yüksek tekrar oynanabilirlikle hızlı mobil ve web arcade deneyimleri geliştiriyoruz.",
+      hero_cta1: "Oyunları İncele",
+      hero_cta2: "Teklifler ve İş Birliği",
+      games_tag: "Öne Çıkan Proje",
+      games_heading: "LOST COMETS",
+      game_status: "Android Test Aşaması",
+      game_desc: "Derin uzayda gemiyi yönet, aralıksız meteor yağmurlarından kaç ve hız arttıkça enerji kristalleri toplayarak sonsuz arcade hayatta kalma mücadelesinde ayakta kal.",
+      pill_genre: "2D Arcade Hayatta Kalma",
+      pill_space: "Uzay Teması",
+      pill_score: "Yüksek Skor Yarışı",
+      game_langs_label: "Oyunda Desteklenen Diller",
+      lang_az: "Azerbaycan Türkçesi",
+      lang_tr: "Türkçe",
+      lang_de: "Almanca",
+      lang_en: "İngilizce",
+      game_btn: "İletişime Geç",
+      banner_sub: "Meteor Fırtınasından Kurtul",
+      supporters_tag: "Topluluk ve Destek",
+      supporters_heading: "Oyuna Destek Olanlar",
+      supporters_card_title: "Oyuna Destek Verenler",
+      supporters_card_desc: "LOST COMETS geliştirme sürecinde destek olan ve yanımızda yer alan herkese teşekkür ederiz:",
+      supporter_tag: "Oyuna Destek Olan",
+      about_card_title: "CYDESART Hakkında",
+      about_p1: "2026 yılında Azerbaycan'da kurulan CYDESART, akıcı kontroller ve akılda kalıcı arcade oyunlar üreten bağımsız bir oyun stüdyosudur.",
+      about_p2: "Doğrudan Hüseyn Əliyev liderliğinde stüdyo, projeleri fikirden test aşamasına kadar özenle geliştirmektedir.",
+      founder_role: "Kurucu ve Baş Geliştirici",
+      contact_tag: "Talepler ve İş Birlikleri",
+      contact_heading: "İletişim ve Teklifler",
+      contact_title: "Teklifler, İş Birlikleri ve Geri Bildirim",
+      contact_desc: "İş teklifleri, iş birliği talepleri, test başvuruları ve doğrudan mesajlar için resmi e-posta adresimize ulaşabilirsiniz.",
+      footer_text: "Tüm Hakları Saklıdır."
+    },
+    de: {
+      nav_games: "Spiele",
+      nav_supporters: "Unterstützer",
+      nav_about: "Studio",
+      nav_contact: "Kontakt",
+      hero_badge: "Unabhängiges Spiele-Studio • Aserbaidschan",
+      hero_title: "ARCADE-WELTEN ERSCHAFFEN",
+      hero_desc: "Wir entwickeln rasante Mobile- und Web-Arcade-Erlebnisse mit klarer Mechanik, scharfer Optik und hohem Wiederspielwert.",
+      hero_cta1: "Spiele entdecken",
+      hero_cta2: "Angebote & Kontakt",
+      games_tag: "Hauptprojekt",
+      games_heading: "LOST COMETS",
+      game_status: "Android-Testphase",
+      game_desc: "Steuere dein Raumschiff durch die Tiefen des Alls, weiche dichten Meteorschauern aus und sammle Energiekristalle, während das Tempo stetig steigt.",
+      pill_genre: "2D-Arcade-Survival",
+      pill_space: "Weltraum-Thema",
+      pill_score: "Highscore-Jagd",
+      game_langs_label: "Unterstützte Sprachen im Spiel",
+      lang_az: "Aserbaidschanisch",
+      lang_tr: "Türkisch",
+      lang_de: "Deutsch",
+      lang_en: "Englisch",
+      game_btn: "Kontakt aufnehmen",
+      banner_sub: "Überlebe den Meteorsturm",
+      supporters_tag: "Community & Rückhalt",
+      supporters_heading: "Spiel-Unterstützer",
+      supporters_card_title: "Unterstützer des Spiels",
+      supporters_card_desc: "Besonderer Dank an alle, die die Entwicklung von LOST COMETS unterstützt und begleitet haben:",
+      supporter_tag: "Spiel-Unterstützer",
+      about_card_title: "Über CYDESART",
+      about_p1: "CYDESART wurde 2026 in Aserbaidschan gegründet und ist ein unabhängiges Entwicklerstudio für präzise und fesselnde Arcade-Spiele.",
+      about_p2: "Unter der Leitung von Hüseyn Əliyev entstehen Projekte von der ersten Idee bis zur Testphase mit Fokus auf Spielgefühl und Sauberkeit.",
+      founder_role: "Gründer & Lead Developer",
+      contact_tag: "Anfragen & Partnerschaften",
+      contact_heading: "Kontakt & Angebote",
+      contact_title: "Angebote, Kooperationen & Feedback",
+      contact_desc: "Für geschäftliche Angebote, Kooperationsanfragen, Testzugänge und direkte Nachrichten schreibe an unsere offizielle Studio-E-Mail.",
+      footer_text: "Alle Rechte vorbehalten."
+    }
+  };
+
+  function setLang(lang) {
+    document.documentElement.lang = lang;
+    ['en', 'az', 'tr', 'de'].forEach(code => {
+      const btn = document.getElementById('btn-' + code);
+      if (btn) btn.classList.toggle('active', code === lang);
+    });
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (translations[lang] && translations[lang][key]) {
+        el.textContent = translations[lang][key];
+      }
+    });
+  }
+
+  // Always start in English on initial load
+  setLang('en');
+
+  // Subtle Background Starfield
+  const canvas = document.getElementById('starCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, stars = [];
+
+  function initStars() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    stars = Array.from({ length: 75 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.6 + 0.4,
+      s: Math.random() * 0.4 + 0.15
+    }));
+  }
+
+  function animateStars() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    stars.forEach(st => {
+      st.y += st.s;
+      if (st.y > h) {
+        st.y = 0;
+        st.x = Math.random() * w;
+      }
+      ctx.globalAlpha = st.r / 2.2;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    requestAnimationFrame(animateStars);
+  }
+
+  window.addEventListener('resize', initStars);
+  initStars();
+  animateStars();
+</script>
+</body>
+</html>
